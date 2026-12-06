@@ -24,7 +24,7 @@ footer{text-align:center;color:#1f5c99;margin-top:22px;font-size:13px}footer a{c
  <label>رقم الموبايل (واتساب)</label><input id="mobile" class="ltr" inputmode="tel" required maxlength="20" placeholder="01XXXXXXXXX" autocomplete="tel">
  <label>الأرقام الضريبية للشركات <small>(رقم تسجيل ضريبي في كل سطر، 9 أرقام)</small></label><textarea id="tax" required placeholder="123456789&#10;987654321"></textarea>
  <label>عدد المستخدمين <small>(الأشخاص اللي هيستخدموا الأداة)</small></label><input id="users" type="number" min="1" max="100" value="1">
- <label>نوع الاشتراك</label><select id="plan"><option value="yearly">سنوي</option><option value="monthly">شهري (لشركة واحدة فقط)</option></select>
+ <label>نوع الاشتراك</label><select id="plan"><option value="yearly">سنوي</option><option value="monthly">شهري</option></select>
  <label>ملاحظات <small>(اختياري)</small></label><input id="note" maxlength="300">
  <div class="hp"><label>website</label><input id="website" tabindex="-1" autocomplete="off"></div>
  <div class="price" id="price"></div>
@@ -42,11 +42,8 @@ const toEn = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩
 const taxList = () => [...new Set(toEn($('tax').value).split(/[\n,;،\s]+/).map(x => x.replace(/\D/g, '')).filter(x => x.length >= 9 && x.length <= 14))];
 function calc() {
   const c = Math.max(taxList().length, 1), u = Math.min(Math.max(parseInt($('users').value) || 1, 1), 100);
-  const monthlyOk = c === 1;
-  $('plan').querySelector('[value=monthly]').disabled = !monthlyOk;
-  if (!monthlyOk && $('plan').value === 'monthly') $('plan').value = 'yearly';
   if (!P) { $('price').textContent = 'الشركات: ' + c + ' · المستخدمون: ' + u + ' — السعر بنأكده معاك قبل الدفع.'; return; }
-  const yearly = P.baseY + P.coY * (c - 1) + P.userY * (u - 1), monthly = P.baseM + P.userM * (u - 1);
+  const yearly = P.baseY + P.coY * (c - 1) + P.userY * (u - 1), monthly = P.baseM + P.coM * (c - 1) + P.userM * (u - 1);
   const m = $('plan').value === 'monthly';
   $('price').textContent = 'الشركات: ' + c + ' · المستخدمون: ' + u + ' — السعر التقريبي: ' + (m ? monthly + ' جنيه شهريًا' : yearly + ' جنيه سنويًا') + '. السعر النهائي بنأكده معاك قبل الدفع.';
 }
