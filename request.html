@@ -35,8 +35,8 @@ footer{text-align:center;color:#1f5c99;margin-top:22px;font-size:13px}footer a{c
 <footer>تطوير: <b>JouYaz-Islam Ismail</b><br><a href="https://www.facebook.com/profile.php?id=61597237611584">صفحتنا على فيسبوك</a></footer></div>
 <script>
 const SERVER_URL = "https://script.google.com/macros/s/AKfycbxvc0m1n1fuKxGOWC6gpHKFvdHRgqXWdZ5bBgbuE8hIGZ5NJ7jBK9vi1ZKWrTDBaopNSw/exec";
-// لو غيّرت الأسعار: غيّرها هنا وفي أول ملف Code.gs
-const P = { baseY: 500, baseM: 50, coY: 40, userY: 200, userM: 20 };
+// الأسعار بتتحمّل من تاب الإعدادات في الشيت (PRICE_...)، فمفيش أرقام تتغير هنا
+let P = null;
 const $ = id => document.getElementById(id);
 const toEn = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
 const taxList = () => [...new Set(toEn($('tax').value).split(/[\n,;،\s]+/).map(x => x.replace(/\D/g, '')).filter(x => x.length >= 9 && x.length <= 14))];
@@ -45,11 +45,13 @@ function calc() {
   const monthlyOk = c === 1;
   $('plan').querySelector('[value=monthly]').disabled = !monthlyOk;
   if (!monthlyOk && $('plan').value === 'monthly') $('plan').value = 'yearly';
+  if (!P) { $('price').textContent = 'الشركات: ' + c + ' · المستخدمون: ' + u + ' — السعر بنأكده معاك قبل الدفع.'; return; }
   const yearly = P.baseY + P.coY * (c - 1) + P.userY * (u - 1), monthly = P.baseM + P.userM * (u - 1);
   const m = $('plan').value === 'monthly';
   $('price').textContent = 'الشركات: ' + c + ' · المستخدمون: ' + u + ' — السعر التقريبي: ' + (m ? monthly + ' جنيه شهريًا' : yearly + ' جنيه سنويًا') + '. السعر النهائي بنأكده معاك قبل الدفع.';
 }
 ['tax', 'users', 'plan'].forEach(id => $(id).addEventListener('input', calc)); calc();
+fetch(SERVER_URL + '?a=prices').then(r => r.json()).then(j => { if (j && j.ok && j.prices) { P = j.prices; calc(); } }).catch(() => {});
 $('f').onsubmit = async ev => {
   ev.preventDefault(); $('err').textContent = '';
   if (!taxList().length) { $('err').textContent = 'اكتب رقم ضريبي واحد على الأقل (9 أرقام).'; return; }
