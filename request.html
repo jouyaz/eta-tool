@@ -45,7 +45,11 @@ function calc() {
   if (!P) { $('price').textContent = 'الشركات: ' + c + ' · المستخدمون: ' + u + ' — السعر بنأكده معاك قبل الدفع.'; return; }
   const yearly = P.baseY + P.coY * (c - 1) + P.userY * (u - 1), monthly = P.baseM + P.coM * (c - 1) + P.userM * (u - 1);
   const m = $('plan').value === 'monthly';
-  $('price').textContent = 'الشركات: ' + c + ' · المستخدمون: ' + u + ' — السعر التقريبي: ' + (m ? monthly + ' جنيه شهريًا' : yearly + ' جنيه سنويًا') + '. السعر النهائي بنأكده معاك قبل الدفع.';
+  const d = (!m && P.discPct > 0) ? P.discPct : 0, afterY = d ? Math.round(yearly * (100 - d) / 100) : yearly;
+  const head = 'الشركات: ' + c + ' · المستخدمون: ' + u + ' — ';
+  $('price').textContent = m ? head + 'السعر التقريبي: ' + monthly + ' جنيه شهريًا. السعر النهائي بنأكده معاك قبل الدفع.'
+    : d ? head + 'السعر بعد خصم ' + d + '%: ' + afterY + ' جنيه سنويًا بدل ' + yearly + ' (الخصم على أول سنة لحد ' + P.discUntil + '). السعر النهائي بنأكده معاك قبل الدفع.'
+    : head + 'السعر التقريبي: ' + yearly + ' جنيه سنويًا. السعر النهائي بنأكده معاك قبل الدفع.';
 }
 ['tax', 'users', 'plan'].forEach(id => $(id).addEventListener('input', calc)); calc();
 fetch(SERVER_URL + '?a=prices').then(r => r.json()).then(j => { if (j && j.ok && j.prices) { P = j.prices; calc(); } }).catch(() => {});
@@ -63,6 +67,6 @@ $('f').onsubmit = async ev => {
     const M = { invalid_email: 'الإيميل غير صحيح.', invalid_mobile: 'رقم الموبايل غير صحيح (يبدأ بـ 01 ومن 11 رقم).', invalid_tax: 'اكتب رقم ضريبي واحد على الأقل (9 أرقام).', invalid_name: 'اكتب اسمك.', too_many: 'طلبات كتير. جرّب بعد ساعة.' };
     $('err').textContent = M[r.reason] || 'حصل خطأ. جرّب بعد شوية.'; return;
   }
-  $('box').innerHTML = '<div class="ok"><b>تم استلام طلبك ✅</b><br>هنتواصل معاك على الواتساب علشان نكمل الدفع ونبعتلك بيانات الدخول.' + (r.price ? '<br>السعر المبدئي: <b>' + r.price + ' جنيه ' + (r.plan === 'monthly' ? 'شهريًا' : 'سنويًا') + '</b>' : '') + '<br><span style="font-size:13px;color:#555">لو احتجت أي استفسار: 01142010383</span></div>';
+  $('box').innerHTML = '<div class="ok"><b>تم استلام طلبك ✅</b><br>هنتواصل معاك على الواتساب علشان نكمل الدفع ونبعتلك بيانات الدخول.' + (r.price ? '<br>السعر المبدئي: <b>' + r.price + ' جنيه ' + (r.plan === 'monthly' ? 'شهريًا' : 'سنويًا') + '</b>' + (r.discPct ? ' (بعد خصم ' + r.discPct + '% بدل ' + r.priceFull + ')' : '') : '') + '<br><span style="font-size:13px;color:#555">لو احتجت أي استفسار: 01142010383</span></div>';
 };
 </script></body></html>
