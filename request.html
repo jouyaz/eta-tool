@@ -52,6 +52,7 @@ function calc() {
     : head + 'السعر التقريبي: ' + yearly + ' جنيه سنويًا. السعر النهائي بنأكده معاك قبل الدفع.';
 }
 ['tax', 'users', 'plan'].forEach(id => $(id).addEventListener('input', calc)); calc();
+try { if (!sessionStorage.getItem('eta-vis')) { sessionStorage.setItem('eta-vis', '1'); const q = new URLSearchParams(location.search); new Image().src = SERVER_URL + '?a=visit&s=' + encodeURIComponent(q.get('s') || 'web') + '&e=' + encodeURIComponent(q.get('e') || '') + '&d=' + encodeURIComponent(q.get('d') || '') + '&_=' + Date.now(); } } catch (e) {}
 fetch(SERVER_URL + '?a=prices').then(r => r.json()).then(j => { if (j && j.ok && j.prices) { P = j.prices; calc(); } }).catch(() => {});
 $('f').onsubmit = async ev => {
   ev.preventDefault(); $('err').textContent = '';
